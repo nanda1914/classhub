@@ -1,0 +1,1826 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClassHub - Sistema de Gestão Escolar</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --azul: #1d4ed8;
+            --azul-escuro: #1e3a8a;
+            --azul-claro: #dbeafe;
+            --laranja: #c2410c;
+            --laranja-claro: #ffedd5;
+            --branco: #ffffff;
+            --preto: #111827;
+            --cinza: #6b7280;
+            --cinza-claro: #f9fafb;
+            --cinza-borda: #e5e7eb;
+            --sombra: 0 1px 3px rgba(0,0,0,0.08);
+            --sombra-md: 0 4px 6px rgba(0,0,0,0.07);
+            --radius: 14px;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--cinza-claro);
+            color: var(--preto);
+            line-height: 1.6;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* LOGIN */
+        .login-page {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--azul-escuro), var(--azul));
+            padding: 20px;
+        }
+
+        .login-container {
+            background: var(--branco);
+            border-radius: 20px;
+            padding: 44px 36px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .login-logo {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .login-logo .icon {
+            width: 58px;
+            height: 58px;
+            background: var(--azul);
+            border-radius: 16px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            margin-bottom: 12px;
+        }
+
+        .login-logo h1 {
+            font-size: 28px;
+            font-weight: 800;
+        }
+
+        .login-logo p {
+            color: var(--cinza);
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1.5px solid var(--cinza-borda);
+            border-radius: 10px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .form-group input:focus {
+            border-color: var(--azul);
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 14px;
+            background: var(--azul);
+            color: var(--branco);
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-primary:hover {
+            background: var(--azul-escuro);
+        }
+
+        .demo-accounts {
+            margin-top: 22px;
+            padding: 16px;
+            background: var(--laranja-claro);
+            border-radius: 12px;
+            border: 1px solid rgba(194, 65, 12, 0.12);
+        }
+
+        .demo-accounts h4 {
+            font-size: 12px;
+            color: var(--laranja);
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .demo-accounts p {
+            font-size: 12px;
+            color: var(--cinza);
+        }
+
+        /* APP */
+        .app-layout {
+            display: none;
+            min-height: 100vh;
+        }
+
+        .app-layout.active {
+            display: flex;
+        }
+
+        .sidebar {
+            width: 260px;
+            background: var(--branco);
+            border-right: 1px solid var(--cinza-borda);
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            padding: 24px 0;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            z-index: 100;
+        }
+
+        .sidebar-header {
+            padding: 0 24px;
+            margin-bottom: 28px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 42px;
+            height: 42px;
+            background: var(--azul);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .sidebar-header h2 {
+            font-size: 20px;
+            font-weight: 800;
+        }
+
+        .nav-section {
+            margin-bottom: 22px;
+        }
+
+        .nav-section-title {
+            padding: 0 24px;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: var(--cinza);
+            margin-bottom: 8px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 24px;
+            color: var(--cinza);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border-left: 3px solid transparent;
+            transition: 0.2s;
+        }
+
+        .nav-item:hover {
+            background: var(--cinza-claro);
+            color: var(--preto);
+        }
+
+        .nav-item.active {
+            background: var(--azul-claro);
+            color: var(--azul);
+            border-left-color: var(--azul);
+        }
+
+        .nav-emoji {
+            width: 20px;
+            text-align: center;
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding: 20px 24px;
+            border-top: 1px solid var(--cinza-borda);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-avatar {
+            width: 42px;
+            height: 42px;
+            background: var(--laranja-claro);
+            color: var(--laranja);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+        }
+
+        .user-details h4 {
+            font-size: 13px;
+        }
+
+        .user-details p {
+            font-size: 11px;
+            color: var(--cinza);
+        }
+
+        .main-content {
+            margin-left: 260px;
+            flex: 1;
+            padding: 32px;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .page-header {
+            margin-bottom: 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+        }
+
+        .page-header h1 {
+            font-size: 28px;
+            font-weight: 800;
+        }
+
+        .page-header p {
+            color: var(--cinza);
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+
+        .stat-card {
+            background: var(--branco);
+            border: 1px solid var(--cinza-borda);
+            border-radius: var(--radius);
+            padding: 22px;
+            box-shadow: var(--sombra);
+        }
+
+        .stat-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            margin-bottom: 14px;
+        }
+
+        .stat-icon.blue {
+            background: var(--azul-claro);
+        }
+
+        .stat-icon.orange {
+            background: var(--laranja-claro);
+        }
+
+        .stat-icon.dark {
+            background: #f3f4f6;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--cinza);
+            font-weight: 600;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 22px;
+            margin-bottom: 28px;
+        }
+
+        .panel {
+            background: var(--branco);
+            border: 1px solid var(--cinza-borda);
+            border-radius: var(--radius);
+            padding: 22px;
+            box-shadow: var(--sombra);
+            margin-bottom: 22px;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            gap: 12px;
+        }
+
+        .panel-header h3 {
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        .badge {
+            background: var(--azul-claro);
+            color: var(--azul);
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .badge.orange {
+            background: var(--laranja-claro);
+            color: var(--laranja);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead th {
+            text-align: left;
+            font-size: 12px;
+            text-transform: uppercase;
+            color: var(--cinza);
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--cinza-borda);
+        }
+
+        tbody td {
+            padding: 14px;
+            font-size: 14px;
+            border-bottom: 1px solid var(--cinza-borda);
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        tbody tr:hover {
+            background: var(--cinza-claro);
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .status-badge.success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-badge.warning {
+            background: var(--laranja-claro);
+            color: #7c2d12;
+        }
+
+        .status-badge.danger {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .schedule-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 13px 0;
+            border-bottom: 1px solid var(--cinza-borda);
+        }
+
+        .schedule-item:last-child {
+            border-bottom: none;
+        }
+
+        .schedule-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--laranja);
+            flex-shrink: 0;
+        }
+
+        .schedule-time {
+            min-width: 52px;
+            font-weight: 800;
+            color: var(--azul);
+            font-size: 13px;
+        }
+
+        .schedule-info h4 {
+            font-size: 14px;
+            margin-bottom: 2px;
+        }
+
+        .schedule-info p {
+            font-size: 12px;
+            color: var(--cinza);
+        }
+
+        .announcement-item {
+            padding: 15px 0;
+            border-bottom: 1px solid var(--cinza-borda);
+        }
+
+        .announcement-item:last-child {
+            border-bottom: none;
+        }
+
+        .ann-date {
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--laranja);
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .announcement-item h4 {
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .announcement-item p {
+            font-size: 13px;
+            color: var(--cinza);
+        }
+
+        .grades-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+        }
+
+        .grade-item {
+            background: var(--cinza-claro);
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .grade-value {
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .grade-value.high {
+            color: #059669;
+        }
+
+        .grade-value.medium {
+            color: var(--laranja);
+        }
+
+        .grade-value.low {
+            color: #dc2626;
+        }
+
+        .grade-label {
+            font-size: 12px;
+            color: var(--cinza);
+            font-weight: 700;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border-radius: 10px;
+            border: none;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .btn-blue {
+            background: var(--azul);
+            color: var(--branco);
+        }
+
+        .btn-blue:hover {
+            background: var(--azul-escuro);
+        }
+
+        .btn-yellow {
+            background: var(--laranja);
+            color: var(--branco);
+        }
+
+        .btn-yellow:hover {
+            background: #9a3412;
+        }
+
+        .small-note {
+            font-size: 12px;
+            color: var(--cinza);
+        }
+
+        @media (max-width: 900px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- LOGIN -->
+    <div class="login-page" id="loginPage">
+        <div class="login-container">
+            <div class="login-logo">
+                <div class="icon">🎓</div>
+                <h1>ClassHub</h1>
+                <p>Sistema de Gestão Escolar</p>
+            </div>
+
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="emailInput" placeholder="Digite o email">
+            </div>
+
+            <div class="form-group">
+                <label>Senha</label>
+                <input type="password" id="senhaInput" placeholder="Digite a senha">
+            </div>
+
+            <button class="btn-primary" onclick="fazerLogin()">Entrar</button>
+
+            <div class="demo-accounts">
+                <h4>Contas de teste</h4>
+                <p>
+                    <strong>Aluno:</strong> aluno@demo.com<br>
+                    <strong>Professor:</strong> professor@demo.com<br>
+                    <strong>Gestor:</strong> gestor@demo.com<br>
+                    <strong>Senha:</strong> demo123
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- APP -->
+    <div class="app-layout" id="appLayout">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-icon">🎓</div>
+                <h2>ClassHub</h2>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">Menu</div>
+
+                <div class="nav-item hidden" data-page="dashboard" onclick="navegarPara('dashboard', this)">
+                    <span class="nav-emoji">📊</span> Dashboard
+                </div>
+
+                <div class="nav-item hidden" data-page="alunos" onclick="navegarPara('alunos', this)">
+                    <span class="nav-emoji">👨‍🎓</span> Alunos
+                </div>
+
+                <div class="nav-item hidden" data-page="professores" onclick="navegarPara('professores', this)">
+                    <span class="nav-emoji">🧑‍🏫</span> Professores
+                </div>
+
+                <div class="nav-item hidden" data-page="turmas" onclick="navegarPara('turmas', this)">
+                    <span class="nav-emoji">🏫</span> Minhas Turmas
+                </div>
+
+                <div class="nav-item hidden" data-page="notas" onclick="navegarPara('notas', this)">
+                    <span class="nav-emoji">📝</span> Notas
+                </div>
+
+                <div class="nav-item hidden" data-page="entregas" onclick="navegarPara('entregas', this)">
+                    <span class="nav-emoji">📥</span> Entregas
+                </div>
+
+                <div class="nav-item hidden" data-page="frequencia" onclick="navegarPara('frequencia', this)">
+                    <span class="nav-emoji">✅</span> Frequência
+                </div>
+
+                <div class="nav-item hidden" data-page="calendario" onclick="navegarPara('calendario', this)">
+                    <span class="nav-emoji">📅</span> Calendário
+                </div>
+
+                <div class="nav-item hidden" data-page="horarios" onclick="navegarPara('horarios', this)">
+                    <span class="nav-emoji">⏰</span> Horários
+                </div>
+
+                <div class="nav-item hidden" data-page="avisos" onclick="navegarPara('avisos', this)">
+                    <span class="nav-emoji">🔔</span> Avisos
+                </div>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">Conta</div>
+
+                <div class="nav-item hidden" data-page="perfil" onclick="navegarPara('perfil', this)">
+                    <span class="nav-emoji">👤</span> Perfil
+                </div>
+
+                <div class="nav-item" onclick="sair()">
+                    <span class="nav-emoji">🚪</span> Sair
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">?</div>
+                    <div class="user-details">
+                        <h4 id="userName">Usuário</h4>
+                        <p id="userRole">Perfil</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN -->
+        <main class="main-content">
+
+            <!-- DASHBOARD -->
+            <div class="page active" id="pageDashboard">
+                <div class="page-header">
+                    <div>
+                        <h1>Dashboard</h1>
+                        <p>Visão personalizada do perfil: <strong id="dashRole">usuário</strong></p>
+                    </div>
+                </div>
+
+                <!-- DASHBOARD GESTOR -->
+                <div id="dashGestor" class="role-content hidden">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon blue">👨‍🎓</div>
+                            <div class="stat-value">1.247</div>
+                            <div class="stat-label">Alunos matriculados</div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon orange">🏫</div>
+                            <div class="stat-value">42</div>
+                            <div class="stat-label">Turmas ativas</div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon blue">🧑‍🏫</div>
+                            <div class="stat-value">86</div>
+                            <div class="stat-label">Professores</div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon dark">🚨</div>
+                            <div class="stat-value">3</div>
+                            <div class="stat-label">Professores ausentes/eventuais</div>
+                        </div>
+                    </div>
+
+                    <div class="content-grid">
+                        <div class="panel">
+                            <div class="panel-header">
+                                <h3>Alunos recentes</h3>
+                                <span class="badge">Gestor</span>
+                            </div>
+
+                            <div class="table-wrapper">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Nome</th>
+                                            <th>Turma</th>
+                                            <th>Média</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><strong>Ana Silva</strong></td>
+                                            <td>9º Ano A</td>
+                                            <td>8.7</td>
+                                            <td><span class="status-badge success">Aprovado</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Pedro Santos</strong></td>
+                                            <td>8º Ano B</td>
+                                            <td>6.2</td>
+                                            <td><span class="status-badge warning">Recuperação</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Lucas Costa</strong></td>
+                                            <td>9º Ano B</td>
+                                            <td>4.8</td>
+                                            <td><span class="status-badge danger">Atenção</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="panel">
+                            <div class="panel-header">
+                                <h3>Professores hoje</h3>
+                                <span class="badge orange">Ausências</span>
+                            </div>
+
+                            <div class="announcement-item">
+                                <div class="ann-date">Ausente</div>
+                                <h4>Prof. Marcos Lima</h4>
+                                <p>Matemática — Substituto: Prof. Carla Souza</p>
+                            </div>
+
+                            <div class="announcement-item">
+                                <div class="ann-date">Eventual</div>
+                                <h4>Prof. Carla Souza</h4>
+                                <p>Substituindo o Prof. Marcos Lima no 2º B</p>
+                            </div>
+
+                            <div class="announcement-item">
+                                <div class="ann-date">Presente</div>
+                                <h4>Profa. Beatriz Nogueira</h4>
+                                <p>Português — 1º A, 2º A e 3º B</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DASHBOARD PROFESSOR -->
+                <div id="dashProfessor" class="role-content hidden">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon blue">🏫</div>
+                            <div class="stat-value">5</div>
+                            <div class="stat-label">Minhas turmas</div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon blue">👨‍🎓</div>
+                            <div class="stat-value">128</div>
+                            <div class="stat-label">Alunos nas minhas turmas</div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon orange">📥</div>
+                            <div class="stat-value">14</div>
+                            <div class="stat-label">Entregas pendentes</div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon dark">⚠️</div>
+                            <div class="stat-value">6</div>
+                            <div class="stat-label">Alunos com nota baixa</div>
+                        </div>
+                    </div>
+
+                    <div class="content-grid">
+                        <div class="panel">
+                            <div class="panel-header">
+                                <h3>Aulas de hoje</h3>
+                                <span class="badge">Professor</span>
+                            </div>
+
+                            <div class="schedule-item">
+                                <div class="schedule-dot"></div>
+                                <div class="schedule-time">07:30</div>
+                                <div class="schedule-info">
+                                    <h4>Matemática — 9º A</h4>
+                                    <p>Sala 204</p>
+                                </div>
+                            </div>
+
+                            <div class="schedule-item">
+                                <div class="schedule-dot"></div>
+                                <div class="schedule-time">08:20</div>
+                                <div class="schedule-info">
+                                    <h4>Matemática — 8º B</h4>
+                                    <p>Sala 108</p>
+                                </div>
+                            </div>
+
+                            <div class="schedule-item">
+                                <div class="schedule-dot"></div>
+                                <div class="schedule-time">10:20</div>
+                                <div class="schedule-info">
+                                    <h4>Matemática — 7º C</h4>
+                                    <p>Sala 302</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="panel">
+                            <div class="panel-header">
+                                <h3>Entregas pendentes</h3>
+                                <span class="badge orange">Verificar</span>
+                            </div>
+
+                            <div class="announcement-item">
+                                <div class="ann-date">Lista 04</div>
+                                <h4>9º Ano A</h4>
+                                <p>32 entregaram • 6 não entregaram</p>
+                            </div>
+
+                            <div class="announcement-item">
+                                <div class="ann-date">Trabalho de geometria</div>
+                                <h4>8º Ano B</h4>
+                                <p>27 entregaram • 5 não entregaram</p>
+                            </div>
+
+                            <div class="announcement-item">
+                                <div class="ann-date">Atividade complementar</div>
+                                <h4>7º Ano C</h4>
+                                <p>18 entregaram • 3 não entregaram</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DASHBOARD ALUNO -->
+                <div id="dashAluno" class="role-content hidden">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon blue">✅</div>
+                            <div class="stat-value">92%</div>
+                            <div class="stat-label">Frequência geral</div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon orange">📝</div>
+                            <div class="stat-value">8.1</div>
+                            <div class="stat-label">Média geral</div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon blue">📅</div>
+                            <div class="stat-value">3</div>
+                            <div class="stat-label">Próximas avaliações</div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon dark">🔔</div>
+                            <div class="stat-value">2</div>
+                            <div class="stat-label">Avisos importantes</div>
+                        </div>
+                    </div>
+
+                    <div class="content-grid">
+                        <div class="panel">
+                            <div class="panel-header">
+                                <h3>Próximas aulas</h3>
+                                <span class="badge">Aluno</span>
+                            </div>
+
+                            <div class="schedule-item">
+                                <div class="schedule-dot"></div>
+                                <div class="schedule-time">07:30</div>
+                                <div class="schedule-info">
+                                    <h4>Matemática</h4>
+                                    <p>Prof. Carlos Mendes — Sala 204</p>
+                                </div>
+                            </div>
+
+                            <div class="schedule-item">
+                                <div class="schedule-dot"></div>
+                                <div class="schedule-time">08:20</div>
+                                <div class="schedule-info">
+                                    <h4>Português</h4>
+                                    <p>Profa. Ana Beatriz — Sala 102</p>
+                                </div>
+                            </div>
+
+                            <div class="schedule-item">
+                                <div class="schedule-dot"></div>
+                                <div class="schedule-time">09:10</div>
+                                <div class="schedule-info">
+                                    <h4>Ciências</h4>
+                                    <p>Prof. Roberto Alves — Laboratório</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="panel">
+                            <div class="panel-header">
+                                <h3>Notas recentes</h3>
+                                <span class="badge">Boletim</span>
+                            </div>
+
+                            <div class="grades-grid">
+                                <div class="grade-item">
+                                    <div class="grade-value high">8.5</div>
+                                    <div class="grade-label">Português</div>
+                                </div>
+
+                                <div class="grade-item">
+                                    <div class="grade-value high">9.2</div>
+                                    <div class="grade-label">Matemática</div>
+                                </div>
+
+                                <div class="grade-item">
+                                    <div class="grade-value medium">6.8</div>
+                                    <div class="grade-label">Ciências</div>
+                                </div>
+
+                                <div class="grade-item">
+                                    <div class="grade-value high">7.9</div>
+                                    <div class="grade-label">História</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ALUNOS -->
+            <div class="page" id="pageAlunos">
+                <div class="page-header">
+                    <div>
+                        <h1>Alunos</h1>
+                        <p>Área exclusiva do gestor para visualizar alunos matriculados</p>
+                    </div>
+                    <button class="btn btn-blue">+ Novo aluno</button>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3>Lista de alunos</h3>
+                        <span class="badge">Gestor</span>
+                    </div>
+
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Aluno</th>
+                                    <th>Turma</th>
+                                    <th>Média</th>
+                                    <th>Frequência</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Ana Silva</strong></td>
+                                    <td>9º Ano A</td>
+                                    <td>8.7</td>
+                                    <td>96%</td>
+                                    <td><span class="status-badge success">Ativo</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Pedro Santos</strong></td>
+                                    <td>8º Ano B</td>
+                                    <td>6.2</td>
+                                    <td>88%</td>
+                                    <td><span class="status-badge warning">Atenção</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Lucas Costa</strong></td>
+                                    <td>9º Ano B</td>
+                                    <td>4.8</td>
+                                    <td>72%</td>
+                                    <td><span class="status-badge danger">Risco</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PROFESSORES -->
+            <div class="page" id="pageProfessores">
+                <div class="page-header">
+                    <div>
+                        <h1>Professores</h1>
+                        <p>Controle de professores presentes, ausentes e eventuais</p>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3>Professores</h3>
+                        <span class="badge">Gestor</span>
+                    </div>
+
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Professor</th>
+                                    <th>Disciplina</th>
+                                    <th>Turmas</th>
+                                    <th>Situação</th>
+                                    <th>Substituto</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Carlos Mendes</strong></td>
+                                    <td>Matemática</td>
+                                    <td>9º A, 8º B, 7º C</td>
+                                    <td><span class="status-badge success">Presente</span></td>
+                                    <td>-</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Marcos Lima</strong></td>
+                                    <td>Física</td>
+                                    <td>2º B, 3º A</td>
+                                    <td><span class="status-badge danger">Ausente</span></td>
+                                    <td>Carla Souza</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Carla Souza</strong></td>
+                                    <td>Física</td>
+                                    <td>2º B</td>
+                                    <td><span class="status-badge warning">Eventual</span></td>
+                                    <td>-</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TURMAS -->
+            <div class="page" id="pageTurmas">
+                <div class="page-header">
+                    <div>
+                        <h1>Minhas turmas</h1>
+                        <p>Turmas em que o professor leciona</p>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3>Turmas</h3>
+                        <span class="badge">Professor</span>
+                    </div>
+
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Turma</th>
+                                    <th>Turno</th>
+                                    <th>Alunos</th>
+                                    <th>Sala</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>9º Ano A</strong></td>
+                                    <td>Manhã</td>
+                                    <td>38</td>
+                                    <td>204</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>8º Ano B</strong></td>
+                                    <td>Manhã</td>
+                                    <td>32</td>
+                                    <td>108</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>7º Ano C</strong></td>
+                                    <td>Manhã</td>
+                                    <td>29</td>
+                                    <td>302</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NOTAS -->
+            <div class="page" id="pageNotas">
+                <div class="page-header">
+                    <div>
+                        <h1>Notas</h1>
+                        <p>Consulta de notas conforme o perfil do usuário</p>
+                    </div>
+                </div>
+
+                <!-- NOTAS ALUNO -->
+                <div id="notasAluno" class="role-content hidden">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h3>Boletim do aluno</h3>
+                            <span class="badge">Aluno</span>
+                        </div>
+
+                        <div class="grades-grid">
+                            <div class="grade-item">
+                                <div class="grade-value high">8.5</div>
+                                <div class="grade-label">Português</div>
+                            </div>
+                            <div class="grade-item">
+                                <div class="grade-value high">9.2</div>
+                                <div class="grade-label">Matemática</div>
+                            </div>
+                            <div class="grade-item">
+                                <div class="grade-value medium">6.8</div>
+                                <div class="grade-label">Ciências</div>
+                            </div>
+                            <div class="grade-item">
+                                <div class="grade-value high">7.9</div>
+                                <div class="grade-label">História</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h3>Histórico</h3>
+                        </div>
+
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Disciplina</th>
+                                        <th>1º Bim</th>
+                                        <th>2º Bim</th>
+                                        <th>3º Bim</th>
+                                        <th>Média</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>Português</strong></td>
+                                        <td>7.5</td>
+                                        <td>8.0</td>
+                                        <td>8.5</td>
+                                        <td>8.0</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Matemática</strong></td>
+                                        <td>8.8</td>
+                                        <td>9.0</td>
+                                        <td>9.2</td>
+                                        <td>9.0</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Ciências</strong></td>
+                                        <td>6.0</td>
+                                        <td>7.2</td>
+                                        <td>6.8</td>
+                                        <td>6.7</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- NOTAS PROFESSOR -->
+                <div id="notasProfessor" class="role-content hidden">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h3>Notas dos alunos</h3>
+                            <span class="badge">Professor</span>
+                        </div>
+
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Aluno</th>
+                                        <th>Turma</th>
+                                        <th>Avaliação</th>
+                                        <th>Nota</th>
+                                        <th>Situação</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>Ana Silva</strong></td>
+                                        <td>9º A</td>
+                                        <td>Prova 2</td>
+                                        <td>8.7</td>
+                                        <td><span class="status-badge success">Aprovado</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Pedro Santos</strong></td>
+                                        <td>8º B</td>
+                                        <td>Prova 2</td>
+                                        <td>6.2</td>
+                                        <td><span class="status-badge warning">Recuperação</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Lucas Costa</strong></td>
+                                        <td>9º B</td>
+                                        <td>Prova 2</td>
+                                        <td>4.8</td>
+                                        <td><span class="status-badge danger">Atenção</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ENTREGAS -->
+            <div class="page" id="pageEntregas">
+                <div class="page-header">
+                    <div>
+                        <h1>Entregas</h1>
+                        <p>Controle de atividades entregues e não entregues</p>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3>Atividades</h3>
+                        <span class="badge">Professor</span>
+                    </div>
+
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Atividade</th>
+                                    <th>Turma</th>
+                                    <th>Aluno</th>
+                                    <th>Data</th>
+                                    <th>Situação</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Lista 04</td>
+                                    <td>9º A</td>
+                                    <td>Ana Silva</td>
+                                    <td>08/08/2026</td>
+                                    <td><span class="status-badge success">Entregou</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Lista 04</td>
+                                    <td>9º A</td>
+                                    <td>Pedro Santos</td>
+                                    <td>-</td>
+                                    <td><span class="status-badge danger">Não entregou</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Trabalho de geometria</td>
+                                    <td>8º B</td>
+                                    <td>Maria Oliveira</td>
+                                    <td>07/08/2026</td>
+                                    <td><span class="status-badge success">Entregou</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FREQUÊNCIA -->
+            <div class="page" id="pageFrequencia">
+                <div class="page-header">
+                    <div>
+                        <h1>Frequência</h1>
+                        <p>Acompanhamento de presença do aluno</p>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon blue">✅</div>
+                        <div class="stat-value">92%</div>
+                        <div class="stat-label">Frequência total</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon orange">⚠️</div>
+                        <div class="stat-value">7</div>
+                        <div class="stat-label">Faltas no bimestre</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon dark">📚</div>
+                        <div class="stat-value">96</div>
+                        <div class="stat-label">Presenças registradas</div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3>Frequência por disciplina</h3>
+                        <span class="badge">Aluno</span>
+                    </div>
+
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Disciplina</th>
+                                    <th>Presenças</th>
+                                    <th>Faltas</th>
+                                    <th>Frequência</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Matemática</strong></td>
+                                    <td>18</td>
+                                    <td>1</td>
+                                    <td>95%</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Português</strong></td>
+                                    <td>19</td>
+                                    <td>0</td>
+                                    <td>100%</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Ciências</strong></td>
+                                    <td>16</td>
+                                    <td>3</td>
+                                    <td>84%</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CALENDÁRIO -->
+            <div class="page" id="pageCalendario">
+                <div class="page-header">
+                    <div>
+                        <h1>Calendário letivo</h1>
+                        <p>Próximos eventos, provas e atividades</p>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3>Agosto de 2026</h3>
+                        <span class="badge">Aluno</span>
+                    </div>
+
+                    <div class="schedule-item">
+                        <div class="schedule-dot"></div>
+                        <div class="schedule-time">12/08</div>
+                        <div class="schedule-info">
+                            <h4>Prova de Matemática</h4>
+                            <p>Conteúdo: equações e funções</p>
+                        </div>
+                    </div>
+
+                    <div class="schedule-item">
+                        <div class="schedule-dot"></div>
+                        <div class="schedule-time">15/08</div>
+                        <div class="schedule-info">
+                            <h4>Entrega de trabalho de Ciências</h4>
+                            <p>Tema: sustentabilidade</p>
+                        </div>
+                    </div>
+
+                    <div class="schedule-item">
+                        <div class="schedule-dot"></div>
+                        <div class="schedule-time">20/08</div>
+                        <div class="schedule-info">
+                            <h4>Feira de ciências</h4>
+                            <p>Apresentação dos projetos na quadra</p>
+                        </div>
+                    </div>
+
+                    <div class="schedule-item">
+                        <div class="schedule-dot"></div>
+                        <div class="schedule-time">25/08</div>
+                        <div class="schedule-info">
+                            <h4>Reunião de responsáveis</h4>
+                            <p>Reunião geral com a coordenação</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- HORÁRIOS -->
+            <div class="page" id="pageHorarios">
+                <div class="page-header">
+                    <div>
+                        <h1>Horários</h1>
+                        <p>Consulta de horários conforme o perfil</p>
+                    </div>
+                </div>
+
+                <!-- HORÁRIOS ALUNO E PROFESSOR -->
+                <div id="horariosAlunoProfessor" class="role-content hidden">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h3>Horário do dia</h3>
+                            <span class="badge">Segunda-feira</span>
+                        </div>
+
+                        <div class="schedule-item">
+                            <div class="schedule-dot"></div>
+                            <div class="schedule-time">07:30</div>
+                            <div class="schedule-info">
+                                <h4>Matemática</h4>
+                                <p>Prof. Carlos Mendes — Sala 204</p>
+                            </div>
+                        </div>
+
+                        <div class="schedule-item">
+                            <div class="schedule-dot"></div>
+                            <div class="schedule-time">08:20</div>
+                            <div class="schedule-info">
+                                <h4>Português</h4>
+                                <p>Profa. Ana Beatriz — Sala 102</p>
+                            </div>
+                        </div>
+
+                        <div class="schedule-item">
+                            <div class="schedule-dot"></div>
+                            <div class="schedule-time">09:10</div>
+                            <div class="schedule-info">
+                                <h4>Ciências</h4>
+                                <p>Prof. Roberto Alves — Laboratório</p>
+                            </div>
+                        </div>
+
+                        <div class="schedule-item">
+                            <div class="schedule-dot" style="background: var(--azul);"></div>
+                            <div class="schedule-time">10:00</div>
+                            <div class="schedule-info">
+                                <h4>Intervalo</h4>
+                                <p>20 minutos</p>
+                            </div>
+                        </div>
+
+                        <div class="schedule-item">
+                            <div class="schedule-dot"></div>
+                            <div class="schedule-time">10:20</div>
+                            <div class="schedule-info">
+                                <h4>História</h4>
+                                <p>Profa. Maria Clara — Sala 301</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- HORÁRIOS GESTOR -->
+                <div id="horariosGestor" class="role-content hidden">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h3>Horários de todas as turmas</h3>
+                            <span class="badge">Gestor</span>
+                        </div>
+
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Turma</th>
+                                        <th>07:30</th>
+                                        <th>08:20</th>
+                                        <th>09:10</th>
+                                        <th>10:20</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>6º A</strong></td>
+                                        <td>Português</td>
+                                        <td>Matemática</td>
+                                        <td>Ciências</td>
+                                        <td>História</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>7º B</strong></td>
+                                        <td>Matemática</td>
+                                        <td>Geografia</td>
+                                        <td>Português</td>
+                                        <td>Artes</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>8º C</strong></td>
+                                        <td>Ciências</td>
+                                        <td>Português</td>
+                                        <td>Matemática</td>
+                                        <td>Ed. Física</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>9º A</strong></td>
+                                        <td>Matemática</td>
+                                        <td>Português</td>
+                                        <td>Ciências</td>
+                                        <td>História</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AVISOS -->
+            <div class="page" id="pageAvisos">
+                <div class="page-header">
+                    <div>
+                        <h1>Avisos</h1>
+                        <p>Comunicados da escola</p>
+                    </div>
+                    <button class="btn btn-yellow only-gestor hidden">+ Novo aviso</button>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3>Últimos avisos</h3>
+                        <span class="badge">Todos os perfis</span>
+                    </div>
+
+                    <div class="announcement-item">
+                        <div class="ann-date">09/08/2026 • Gestão</div>
+                        <h4>Calendário de provas do 3º bimestre</h4>
+                        <p>As provas começarão no dia 15 de agosto. Os alunos devem chegar com 15 minutos de antecedência.</p>
+                    </div>
+
+                    <div class="announcement-item">
+                        <div class="ann-date">07/08/2026 • Coordenação</div>
+                        <h4>Olimpíada de Matemática</h4>
+                        <p>As inscrições estão abertas até o dia 14 de agosto na coordenação.</p>
+                    </div>
+
+                    <div class="announcement-item">
+                        <div class="ann-date">05/08/2026 • Diretoria</div>
+                        <h4>Feira de ciências</h4>
+                        <p>A feira será realizada no dia 20 de agosto, a partir das 9h, na quadra da escola.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PERFIL -->
+            <div class="page" id="pagePerfil">
+                <div class="page-header">
+                    <div>
+                        <h1>Perfil</h1>
+                        <p>Dados do usuário logado</p>
+                    </div>
+                </div>
+
+                <div class="panel" style="max-width: 620px;">
+                    <div style="display:flex; align-items:center; gap:18px; margin-bottom:24px; padding-bottom:20px; border-bottom:1px solid var(--cinza-borda);">
+                        <div class="user-avatar" id="profileInitial" style="width:70px; height:70px; font-size:24px;">?</div>
+                        <div>
+                            <h3 id="profileName">Usuário</h3>
+                            <p class="small-note" id="profileRole">Perfil</p>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Nome</label>
+                        <input type="text" id="profileNameInput" disabled>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="profileEmail" disabled>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Perfil</label>
+                        <input type="text" id="profileRoleInput" disabled>
+                    </div>
+
+                    <p class="small-note">
+                        No MVP, os dados são demonstrativos. Em uma versão futura, o perfil poderá ser conectado a um banco de dados.
+                    </p>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        let currentUser = null;
+
+        const roleConfig = {
+            aluno: {
+                name: "Ana Silva",
+                initial: "A",
+                roleLabel: "Aluno",
+                allowed: ["dashboard", "notas", "frequencia", "calendario", "horarios", "avisos", "perfil"],
+                dashboard: "dashAluno",
+                notas: "notasAluno",
+                horarios: "horariosAlunoProfessor"
+            },
+            professor: {
+                name: "Carlos Mendes",
+                initial: "C",
+                roleLabel: "Professor",
+                allowed: ["dashboard", "turmas", "notas", "entregas", "horarios", "avisos", "perfil"],
+                dashboard: "dashProfessor",
+                notas: "notasProfessor",
+                horarios: "horariosAlunoProfessor"
+            },
+            gestor: {
+                name: "Gestor Admin",
+                initial: "G",
+                roleLabel: "Gestor",
+                allowed: ["dashboard", "alunos", "professores", "horarios", "avisos", "perfil"],
+                dashboard: "dashGestor",
+                horarios: "horariosGestor"
+            }
+        };
+
+        function fazerLogin() {
+            const email = document.getElementById("emailInput").value.trim().toLowerCase();
+            const senha = document.getElementById("senhaInput").value;
+
+            if (!email || !senha) {
+                alert("Preencha email e senha.");
+                return;
+            }
+
+            if (senha !== "demo123") {
+                alert("Senha incorreta. Use demo123.");
+                return;
+            }
+
+            let role = null;
+
+            if (email.includes("aluno")) {
+                role = "aluno";
+            } else if (email.includes("professor")) {
+                role = "professor";
+            } else if (email.includes("gestor")) {
+                role = "gestor";
+            } else {
+                alert("Use um dos emails de demonstração.");
+                return;
+            }
+
+            currentUser = { role };
+            const cfg = roleConfig[role];
+
+            document.getElementById("loginPage").style.display = "none";
+            document.getElementById("appLayout").classList.add("active");
+
+            document.getElementById("userAvatar").textContent = cfg.initial;
+            document.getElementById("userName").textContent = cfg.name;
+            document.getElementById("userRole").textContent = cfg.roleLabel;
+            document.getElementById("dashRole").textContent = cfg.roleLabel;
+
+            document.getElementById("profileInitial").textContent = cfg.initial;
+            document.getElementById("profileName").textContent = cfg.name;
+            document.getElementById("profileRole").textContent = cfg.roleLabel;
+            document.getElementById("profileNameInput").value = cfg.name;
+            document.getElementById("profileEmail").value = email;
+            document.getElementById("profileRoleInput").value = cfg.roleLabel;
+
+            aplicarMenu();
+            navegarPara("dashboard", document.querySelector('.nav-item[data-page="dashboard"]'));
+        }
+
+        function aplicarMenu() {
+            const cfg = roleConfig[currentUser.role];
+
+            document.querySelectorAll(".nav-item[data-page]").forEach(item => {
+                const page = item.dataset.page;
+
+                if (cfg.allowed.includes(page)) {
+                    item.classList.remove("hidden");
+                } else {
+                    item.classList.add("hidden");
+                }
+            });
+
+            document.querySelectorAll(".only-gestor").forEach(el => {
+                if (currentUser.role === "gestor") {
+                    el.classList.remove("hidden");
+                } else {
+                    el.classList.add("hidden");
+                }
+            });
+        }
+
+        function navegarPara(page, element) {
+            if (!currentUser) return;
+
+            const cfg = roleConfig[currentUser.role];
+
+            if (!cfg.allowed.includes(page)) {
+                return;
+            }
+
+            document.querySelectorAll(".nav-item").forEach(item => {
+                item.classList.remove("active");
+            });
+
+            if (element) {
+                element.classList.add("active");
+            } else {
+                const target = document.querySelector(`.nav-item[data-page="${page}"]`);
+                if (target) target.classList.add("active");
+            }
+
+            document.querySelectorAll(".page").forEach(p => {
+                p.classList.remove("active");
+            });
+
+            const pageId = "page" + page.charAt(0).toUpperCase() + page.slice(1);
+            const pageEl = document.getElementById(pageId);
+
+            if (pageEl) {
+                pageEl.classList.add("active");
+            }
+
+            mostrarConteudoPorPerfil(page);
+        }
+
+        function mostrarConteudoPorPerfil(page) {
+            const cfg = roleConfig[currentUser.role];
+
+            document.querySelectorAll(".role-content").forEach(el => {
+                el.classList.add("hidden");
+            });
+
+            if (page === "dashboard" && cfg.dashboard) {
+                document.getElementById(cfg.dashboard).classList.remove("hidden");
+            }
+
+            if (page === "notas" && cfg.notas) {
+                document.getElementById(cfg.notas).classList.remove("hidden");
+            }
+
+            if (page === "horarios" && cfg.horarios) {
+                document.getElementById(cfg.horarios).classList.remove("hidden");
+            }
+        }
+
+        function sair() {
+            location.reload();
+        }
+
+        document.addEventListener("keypress", function(e) {
+            if (e.key === "Enter" && document.getElementById("loginPage").style.display !== "none") {
+                fazerLogin();
+            }
+        });
+    </script>
+</body>
+</html>
