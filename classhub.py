@@ -8,3 +8,4 @@ def home():
 
 if __name__ == "__main__":
     app.run(debug=True)
+    #servidor de teste na primeira versão do site
